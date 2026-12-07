@@ -1,0 +1,22 @@
+[Unit]
+Description=retro MCP server (6F 회고 인터뷰)
+# Tailscale IP가 생긴 뒤에 bind해야 하므로 tailscaled 이후에 뜬다.
+After=network-online.target tailscaled.service
+Wants=network-online.target
+# 재시작 횟수 제한을 두지 않는다(Tailscale IP가 늦게 생겨 bind가 실패해도 계속 다시 뜬다).
+StartLimitIntervalSec=0
+
+[Service]
+# 볼트를 동기화하는 계정(Obsidian Sync가 볼트를 쓰는 사용자)으로 바꾼다. root로 돌리지 않는다.
+User=vault-owner
+WorkingDirectory=/opt/retro
+# /etc/retro.env: RETRO_VAULT, RETRO_BIND(Tailscale IP), RETRO_BIRTHDAY(YYYY-MM-DD), ANTHROPIC_API_KEY. 권한 600, git에 올리지 않는다.
+EnvironmentFile=/etc/retro.env
+# '오늘'(회고 기간·created 날짜)은 서울 기준이다. 코드도 Asia/Seoul로 계산하지만 로그 시각도 맞춘다.
+Environment=TZ=Asia/Seoul
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
